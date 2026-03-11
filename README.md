@@ -129,27 +129,21 @@ Password:
 By default, the application runs on:
 
 ```
-http://localhost:8080
+http://localhost:8080/swagger-ui/index.html#/
 ```
 
-Example endpoints:
+Endpoints:
 
 ### Get all products
 
 ```
-GET /products
-```
-
-### Get product by ID
-
-```
-GET /products/{id}
+GET /api/products
 ```
 
 ### Create a new product
 
 ```
-POST /products
+POST /api/products
 ```
 
 Example request body:
@@ -157,6 +151,7 @@ Example request body:
 ```json
 {
   "name": "Laptop",
+  "description": "Samsung Laptop with 16GB RAM",
   "producerId": 1,
   "attributes": [
     {
@@ -167,12 +162,39 @@ Example request body:
 }
 ```
 
+### Update product
+
+```
+PUT /api/products/{id}
+```
+Example request body:
+
+```json
+{
+  "name": "Laptop",
+  "description": "Samsung Laptop with 16GB RAM",
+  "producerId": 1,
+  "attributes": [
+    {
+      "name": "RAM",
+      "value": "16GB"
+    }
+  ]
+}
+```
+
+### Delete product
+
+```
+DELETE /api/products/{id}
+```
+
 ---
 
 # Project Structure
 
 ```
-src
+src.main.java.com.example.productcatalog
  ├── controller
  ├── service
  ├── repository
@@ -186,7 +208,7 @@ src
 * **repository** – database access layer
 * **model** – JPA entities
 * **dto** – data transfer objects
-* **config** – application configuration
+* **config** – application configuration (added 4 example producers)
 
 ---
 
@@ -198,8 +220,57 @@ After starting the application, you can test the API using:
 * curl
 * IntelliJ HTTP Client
 
-Example request:
+Requests using curl (Linux):
 
 ```bash
-curl http://localhost:8080/products
+curl -X GET "http://localhost:8080/api/products" -H "accept: */*"
+```
+```bash
+curl -X POST "http://localhost:8080/api/products" -H "accept: */*" -H "Content-Type: application/json" -d "{""name"":""Laptop"",""description"":""Samsung Laptop with 16GB RAM"",""producerId"":1,""attributes"":[{""name"":""RAM"",""value"":""16GB""}]}"
+```
+```bash
+curl -X PUT "http://localhost:8080/api/products/1" -H "accept: */*" -H "Content-Type: application/json" -d "{""name"":""Laptop"",""description"":""Dell Laptop with 32GB RAM"",""producerId"":3,""attributes"":[{""name"":""RAM"",""value"":""32GB""}]}"
+```
+```bash
+curl -X DELETE "http://localhost:8080/api/products/1" -H "accept: */*"
+```
+
+Requests used in PowerShell (Windows):
+
+```powershell
+Invoke-WebRequest -Uri "http://localhost:8080/api/products" -Method GET -Headers @{ "accept" = "*/*" }
+```
+```powershell
+Invoke-WebRequest -Uri "http://localhost:8080/api/products" -Method POST -Headers @{ "accept"="*/*"; "Content-Type"="application/json" } -Body '{
+  "name": "Laptop",
+  "description": "Samsung Laptop with 16GB RAM",
+  "producerId": 1,
+  "attributes": [
+    {
+      "name": "RAM",
+      "value": "16GB"
+    }
+  ]
+}'
+```
+```powershell
+Invoke-WebRequest -Uri "http://localhost:8080/api/products/1" -Method PUT `
+  -Headers @{ 
+      "accept" = "*/*"; 
+      "Content-Type" = "application/json" 
+  } `
+  -Body '{
+    "name": "Laptop",
+    "description": "Dell Laptop with 32GB RAM",
+    "producerId": 3,
+    "attributes": [
+      {
+        "name": "RAM",
+        "value": "32GB"
+      }
+    ]
+  }'
+```
+```powershell
+Invoke-WebRequest -Uri "http://localhost:8080/api/products/1" -Method DELETE -Headers @{ "accept"="*/*" }
 ```
